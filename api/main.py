@@ -1,5 +1,12 @@
 import os
+import sys
 import base64
+
+# Ensure project root is always in sys.path for serverless environments (Vercel)
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -46,73 +53,77 @@ app.include_router(auth_router)
 app.include_router(admin_router)
 
 # Mount web directory for static assets
-if os.path.exists("web"):
-    app.mount("/static", StaticFiles(directory="web"), name="static")
+WEB_DIR = os.path.join(BASE_DIR, "web")
+if os.path.exists(WEB_DIR):
+    app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
 
 # Initialize database & seed demo data
-init_db()
-seed()
+try:
+    init_db()
+    seed()
+except Exception as e:
+    print(f"[Database Initialization Warning] {e}")
 
 
 # --- HTML Page Routes ---
 @app.get("/")
 def home():
-    return FileResponse("web/index.html")
+    return FileResponse(os.path.join(WEB_DIR, "index.html"))
 
 
 @app.get("/assistant")
 def assistant_page():
-    return FileResponse("web/assistant.html")
+    return FileResponse(os.path.join(WEB_DIR, "assistant.html"))
 
 
 @app.get("/dashboard")
 def dashboard():
-    return FileResponse("web/dashboard.html")
+    return FileResponse(os.path.join(WEB_DIR, "dashboard.html"))
 
 
 @app.get("/services")
 def services_page():
-    return FileResponse("web/services.html")
+    return FileResponse(os.path.join(WEB_DIR, "services.html"))
 
 
 @app.get("/cart")
 def cart_page():
-    return FileResponse("web/cart.html")
+    return FileResponse(os.path.join(WEB_DIR, "cart.html"))
 
 
 @app.get("/checkout")
 def checkout_page():
-    return FileResponse("web/checkout.html")
+    return FileResponse(os.path.join(WEB_DIR, "checkout.html"))
 
 
 @app.get("/orders")
 def orders_page():
-    return FileResponse("web/orders.html")
+    return FileResponse(os.path.join(WEB_DIR, "orders.html"))
 
 
 @app.get("/rides")
 def rides_page():
-    return FileResponse("web/rides.html")
+    return FileResponse(os.path.join(WEB_DIR, "rides.html"))
 
 
 @app.get("/activity")
 def activity_page():
-    return FileResponse("web/activity.html")
+    return FileResponse(os.path.join(WEB_DIR, "activity.html"))
 
 
 @app.get("/settings")
 def settings_page():
-    return FileResponse("web/settings.html")
+    return FileResponse(os.path.join(WEB_DIR, "settings.html"))
 
 
 @app.get("/login")
 def login_page():
-    return FileResponse("web/login.html")
+    return FileResponse(os.path.join(WEB_DIR, "login.html"))
 
 
 @app.get("/admin")
 def admin_page():
-    return FileResponse("web/admin.html")
+    return FileResponse(os.path.join(WEB_DIR, "admin.html"))
 
 
 # --- Voice & Language Routes ---
