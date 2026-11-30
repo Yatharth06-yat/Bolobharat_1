@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shopping Cart · BoloBharat Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <script src="/static/js/auth-guard.js"></script>
+  <style>
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .cart-items-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cart-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cart-item-row:last-child {
+      border-bottom: none;
+    }
+
+    .cart-item-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .item-avatar-box {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      background: var(--background-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .qty-control-box {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      background: var(--background);
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .qty-btn:hover {
+      background: var(--background-secondary);
+    }
+
+    .qty-number {
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .order-summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 24px;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+      padding-top: 14px;
+      margin-top: 14px;
+      border-top: 2px dashed var(--border);
+    }
+
+    .empty-cart-stage {
+      text-align: center;
+      padding: 60px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .empty-cart-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--background-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+    }
+
+    @media (max-width: 900px) {
+      .cart-layout {
+        grid-template-columns: 1fr;
+      }
+      .order-summary-card {
+        position: relative;
+        top: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-wrapper">
+        <a href="/" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+          <div class="brand-logo">🎙️</div>
+          <div>
+            <div class="brand-title">BoloBharat</div>
+            <div class="brand-sub">Voice Assistant</div>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/" class="sidebar-link">
+          <span class="icon">🏠</span>
+          <span>Home</span>
+        </a>
+        <a href="/assistant" class="sidebar-link">
+          <span class="icon">🎙️</span>
+          <span>AI Assistant</span>
+        </a>
+        <a href="/dashboard" class="sidebar-link">
+          <span class="icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="/services" class="sidebar-link">
+          <span class="icon">⚡</span>
+          <span>Explore Services</span>
+        </a>
+        <a href="/cart" class="sidebar-link active">
+          <span class="icon">🛒</span>
+          <span>My Cart</span>
+          <span class="sidebar-badge cart-badge-count" style="display: none;">0</span>
+        </a>
+        <a href="/orders" class="sidebar-link">
+          <span class="icon">📦</span>
+          <span>My Orders</span>
+        </a>
+        <a href="/rides" class="sidebar-link">
+          <span class="icon">🚖</span>
+          <span>Ride History</span>
+        </a>
+        <a href="/activity" class="sidebar-link">
+          <span class="icon">📋</span>
+          <span>Activity</span>
+        </a>
+        <a href="/settings" class="sidebar-link">
+          <span class="icon">⚙️</span>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 0;">
+          <div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--text-primary);" class="current-user-name">User</div>
+            <div style="font-size: 11px; color: var(--text-secondary);" class="current-user-role">USER</div>
+          </div>
+          <button onclick="logout()" class="btn btn-outline btn-sm" style="padding: 4px 10px; font-size: 11px;">Logout</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <div class="top-header">
+        <div class="page-heading">
+          <h1>My Cart</h1>
+          <p>Review selected items, adjust quantities, and proceed to authorized checkout.</p>
+        </div>
+
+        <div class="header-actions">
+          <button onclick="clearCartItems()" class="btn btn-secondary btn-sm" id="clearCartBtn" style="display: none;">
+            <span>🗑️</span> Clear Cart
+          </button>
+          <a href="/services" class="btn btn-secondary btn-sm">
+            <span>+</span> Add More Items
+          </a>
+        </div>
+      </div>
+
+      <!-- Main Cart Stage Container -->
+      <div id="cartView">
+        <div style="color: var(--text-secondary); font-size: 13px;">Loading cart...</div>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="/static/js/voice-assistant.js"></script>
+  <script>
+    const $ = s => document.querySelector(s);
+
+    async function loadCart() {
+      try {
+        const res = await fetch('/api/cart?user_id=1');
+        const cart = await res.json();
+        const container = $('#cartView');
+
+        if (!cart.items || cart.items.length === 0) {
+          $('#clearCartBtn').style.display = 'none';
+          container.innerHTML = `
+            <div class="empty-cart-stage card">
+              <div class="empty-cart-icon">🛒</div>
+              <h2 style="font-size: 22px; font-weight: 800; color: var(--text-primary);">
+                Your cart is waiting for something!
+              </h2>
+              <p style="color: var(--text-secondary); max-width: 440px;">
+                You haven't added any food or groceries yet. Speak to BoloBharat or explore our service catalog to fill your basket.
+              </p>
+              <div style="display: flex; gap: 12px; margin-top: 8px;">
+                <a href="/services" class="btn btn-primary">
+                  Explore Services →
+                </a>
+                <a href="/assistant" class="btn btn-secondary">
+                  🎙️ Order by Voice
+                </a>
+              </div>
+            </div>
+          `;
+          updateGlobalCartBadge();
+          return;
+        }
+
+        $('#clearCartBtn').style.display = 'inline-flex';
+
+        // Render populated cart
+        let itemsHtml = '';
+        cart.items.forEach(it => {
+          itemsHtml += `
+            <div class="cart-item-row">
+              <div class="cart-item-left">
+                <div class="item-avatar-box">🛍️</div>
+                <div>
+                  <h4 style="font-size: 15px; font-weight: 700; color: var(--text-primary);">${it.name}</h4>
+                  <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
+                    ${it.provider_name} · ${it.unit}
+                  </div>
+                  <div style="font-size: 13px; font-weight: 700; color: var(--primary); margin-top: 4px;">
+                    ₹${it.price} each
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 16px;">
+                <div class="qty-control-box">
+                  <button class="qty-btn" onclick="updateQty(${it.id}, ${it.quantity - 1})">-</button>
+                  <span class="qty-number">${it.quantity}</span>
+                  <button class="qty-btn" onclick="updateQty(${it.id}, ${it.quantity + 1})">+</button>
+                </div>
+
+                <div style="text-align: right; min-width: 70px;">
+                  <div style="font-size: 16px; font-weight: 800; color: var(--text-primary);">₹${it.total_price}</div>
+                  <button onclick="removeItem(${it.id})" style="border: none; background: none; color: var(--danger); font-size: 11px; cursor: pointer; font-weight: 600; margin-top: 4px;">
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        container.innerHTML = `
+          <div class="cart-layout">
+            <!-- Left: Items List -->
+            <div class="cart-items-card">
+              <div class="card-title-row">
+                <div class="card-title">
+                  <span>Cart Items (${cart.item_count})</span>
+                  <span class="badge badge-primary">${cart.provider_name || 'Multi-Item'}</span>
+                </div>
+              </div>
+              <div class="cart-items-wrapper">
+                ${itemsHtml}
+              </div>
+            </div>
+
+            <!-- Right: Order Summary -->
+            <div class="order-summary-card">
+              <div class="card-title" style="margin-bottom: 20px;">
+                <span>Bill Summary</span>
+              </div>
+
+              <div class="summary-line">
+                <span>Items Subtotal</span>
+                <span style="font-weight: 700; color: var(--text-primary);">₹${cart.subtotal}</span>
+              </div>
+              <div class="summary-line">
+                <span>Delivery &amp; Packaging Fee</span>
+                <span style="font-weight: 700; color: var(--text-primary);">₹${cart.delivery_fee}</span>
+              </div>
+              <div class="summary-line">
+                <span>Applicable Taxes &amp; GST</span>
+                <span style="font-weight: 700; color: var(--text-primary);">₹${cart.taxes}</span>
+              </div>
+
+              <div class="summary-total">
+                <span>Final Total Amount</span>
+                <span>₹${cart.total_amount}</span>
+              </div>
+
+              <div style="margin-top: 24px;">
+                <a href="/checkout" class="btn btn-primary btn-lg" style="width: 100%;">
+                  Proceed to Checkout →
+                </a>
+              </div>
+
+              <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; font-size: 12px; color: var(--text-secondary);">
+                <span>🔒</span>
+                <span>Protected by Authorized Paytm Payments</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        updateGlobalCartBadge();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function updateQty(cartItemId, newQty) {
+      if (newQty <= 0) {
+        return removeItem(cartItemId);
+      }
+      try {
+        await fetch('/api/cart/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: 1, cart_item_id: cartItemId, quantity: newQty })
+        });
+        loadCart();
+      } catch (e) {
+        showToast('Error updating quantity: ' + e.message, 'danger');
+      }
+    }
+
+    async function removeItem(cartItemId) {
+      try {
+        await fetch(`/api/cart/remove/${cartItemId}?user_id=1`, { method: 'DELETE' });
+        showToast('Item removed from cart', 'info');
+        loadCart();
+      } catch (e) {
+        showToast('Error removing item: ' + e.message, 'danger');
+      }
+    }
+
+    async function clearCartItems() {
+      if (confirm('Are you sure you want to clear your cart?')) {
+        await fetch('/api/cart/clear?user_id=1', { method: 'POST' });
+        showToast('Cart cleared', 'info');
+        loadCart();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadCart);
+  </script>
+</body>
+</html>

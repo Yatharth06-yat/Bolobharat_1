@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login &amp; User Access · BoloBharat Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <style>
+    body {
+      background: var(--background);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .auth-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 460px;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      padding: 38px 32px;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .brand-logo-big {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 58px;
+      height: 58px;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: white;
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-primary);
+    }
+
+    .brand-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .auth-tabs {
+      display: flex;
+      background: var(--background-secondary);
+      padding: 4px;
+      border-radius: var(--radius-full);
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .auth-tab {
+      flex: 1;
+      text-align: center;
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .auth-tab.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-primary);
+    }
+
+    .quick-users {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .quick-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      text-align: center;
+      letter-spacing: 0.05em;
+    }
+
+    .quick-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .quick-user-btn {
+      padding: 12px 14px;
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      color: var(--text-primary);
+      font-family: inherit;
+    }
+
+    .quick-user-btn:hover {
+      background: var(--background-secondary);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .quick-user-btn span {
+      display: block;
+      font-size: 10px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+      font-weight: 600;
+    }
+
+    .alert-error {
+      background: #FEE2E2;
+      color: var(--danger);
+      border: 1px solid #FECACA;
+    }
+
+    .alert-success {
+      background: #D1FAE5;
+      color: var(--success);
+      border: 1px solid #A7F3D0;
+    }
+
+    #alreadyLoggedInBox {
+      display: none;
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="auth-card">
+    <div class="brand-header">
+      <div class="brand-logo-big">🎙️</div>
+      <div class="brand-title">BoloBharat</div>
+      <div class="brand-subtitle">Universal Voice Assistant · Please Sign In</div>
+    </div>
+
+    <!-- Active Session Alert Box -->
+    <div id="alreadyLoggedInBox">
+      <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 6px;">Currently signed in as:</div>
+      <div style="font-size: 16px; font-weight: 700; color: var(--text-primary);" id="activeUserName">Aryan Gupta</div>
+      <div style="font-size: 12px; color: var(--primary); font-weight: 600; margin-bottom: 12px;" id="activeUserRole">Role: USER</div>
+      <div style="display: flex; gap: 8px; justify-content: center;">
+        <button onclick="continueSession()" class="btn btn-primary btn-sm">Continue to App →</button>
+        <button onclick="signOutNow()" class="btn btn-secondary btn-sm">Switch / Sign Out</button>
+      </div>
+    </div>
+
+    <div class="auth-tabs" id="authTabsContainer">
+      <div class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Sign In</div>
+      <div class="auth-tab" id="tabRegister" onclick="switchTab('register')">Create Account</div>
+    </div>
+
+    <div class="alert alert-error" id="errorBox"></div>
+    <div class="alert alert-success" id="successBox"></div>
+
+    <!-- Sign In Form -->
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label">Email or Username</label>
+        <input type="text" id="loginEmail" class="form-input" required placeholder="e.g. aryan.gupta@example.com" value="aryan.gupta@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="loginPassword" class="form-input" required placeholder="••••••••" value="demo123">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;" id="loginBtn">
+        <span>Sign In to Assistant</span>
+        <span>→</span>
+      </button>
+    </form>
+
+    <!-- Create Account Form -->
+    <form id="registerForm" style="display: none;" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="regName" class="form-input" required placeholder="e.g. Priya Sharma">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" id="regEmail" class="form-input" required placeholder="priya@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number (Optional)</label>
+        <input type="tel" id="regPhone" class="form-input" placeholder="+91 98765 43210">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Default Spoken Language</label>
+        <select id="regLang" class="form-select">
+          <option value="hi-IN">Hindi (हिन्दी)</option>
+          <option value="en-IN">English (India)</option>
+          <option value="mr-IN">Marathi (मराठी)</option>
+          <option value="gu-IN">Gujarati (ગુજરાતી)</option>
+          <option value="ta-IN">Tamil (தமிழ்)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Create Password</label>
+        <input type="password" id="regPassword" class="form-input" required placeholder="Create password" value="demo123">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;" id="regBtn">
+        <span>Create Account &amp; Sign In</span>
+        <span>→</span>
+      </button>
+    </form>
+
+    <!-- 1-Click Demo Profiles -->
+    <div class="quick-users">
+      <div class="quick-title">1-Click Fast Login Profiles</div>
+      <div class="quick-btn-grid">
+        <button type="button" class="quick-user-btn" onclick="directLogin('aryan.gupta@example.com', 'demo123')">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span>Aryan Gupta</span>
+            <span class="badge badge-primary" style="font-size: 9px;">User</span>
+          </div>
+          <span>aryan.gupta@example.com</span>
+        </button>
+
+        <button type="button" class="quick-user-btn" onclick="directLogin('admin@arthiq.ai', 'admin123')">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span>Admin Portal</span>
+            <span class="badge badge-warning" style="font-size: 9px;">Admin</span>
+          </div>
+          <span>admin@arthiq.ai</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function checkCurrentSession() {
+      try {
+        const raw = localStorage.getItem('arthiq_user');
+        const user = raw ? JSON.parse(raw) : null;
+        if (user && user.id) {
+          document.getElementById('alreadyLoggedInBox').style.display = 'block';
+          document.getElementById('activeUserName').textContent = user.name || 'User';
+          document.getElementById('activeUserRole').textContent = `Role: ${(user.role || 'user').toUpperCase()}`;
+        }
+      } catch (e) {}
+    }
+
+    function continueSession() {
+      try {
+        const user = JSON.parse(localStorage.getItem('arthiq_user') || '{}');
+        if (user.role === 'admin') {
+          window.location.href = '/admin';
+        } else {
+          window.location.href = '/';
+        }
+      } catch (e) {
+        window.location.href = '/';
+      }
+    }
+
+    function signOutNow() {
+      localStorage.removeItem('arthiq_user');
+      document.getElementById('alreadyLoggedInBox').style.display = 'none';
+      showAlert('success', 'Signed out. Please select an account or sign in.');
+    }
+
+    function switchTab(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('tabLogin').className = 'auth-tab ' + (isLogin ? 'active' : '');
+      document.getElementById('tabRegister').className = 'auth-tab ' + (!isLogin ? 'active' : '');
+      document.getElementById('loginForm').style.display = isLogin ? 'block' : 'none';
+      document.getElementById('registerForm').style.display = !isLogin ? 'block' : 'none';
+      hideAlerts();
+    }
+
+    function showAlert(type, text) {
+      hideAlerts();
+      const el = document.getElementById(type === 'error' ? 'errorBox' : 'successBox');
+      el.textContent = text;
+      el.style.display = 'block';
+    }
+
+    function hideAlerts() {
+      document.getElementById('errorBox').style.display = 'none';
+      document.getElementById('successBox').style.display = 'none';
+    }
+
+    async function directLogin(email, password) {
+      document.getElementById('loginEmail').value = email;
+      document.getElementById('loginPassword').value = password;
+      await performAuth(email, password);
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      await performAuth(email, password);
+    }
+
+    async function performAuth(email, password) {
+      hideAlerts();
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'Authenticating...';
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ username_or_email: email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Login failed');
+
+        // Store session
+        localStorage.setItem('arthiq_user', JSON.stringify(data.user));
+        showAlert('success', `Welcome back, ${data.user.name}! Redirecting...`);
+
+        setTimeout(() => {
+          if (data.user.role === 'admin') {
+            window.location.href = '/admin';
+          } else {
+            window.location.href = '/';
+          }
+        }, 500);
+      } catch (err) {
+        showAlert('error', err.message);
+        btn.disabled = false;
+        btn.innerHTML = '<span>Sign In to Assistant</span><span>→</span>';
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      hideAlerts();
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const preferred_language = document.getElementById('regLang').value;
+      const password = document.getElementById('regPassword').value;
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ name, email, phone, preferred_language, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Registration failed');
+
+        localStorage.setItem('arthiq_user', JSON.stringify(data.user));
+        showAlert('success', `Account created! Welcome, ${data.user.name}!`);
+        setTimeout(() => {
+          window.location.href = '/';
+        }, 500);
+      } catch (err) {
+        showAlert('error', err.message);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', checkCurrentSession);
+  </script>
+</body>
+</html>

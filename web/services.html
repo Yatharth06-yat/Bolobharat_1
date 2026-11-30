@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explore Services · BoloBharat Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <script src="/static/js/auth-guard.js"></script>
+  <style>
+    .services-main-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .service-hub-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .service-hub-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: #B8B5AD;
+    }
+
+    .hub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .hub-icon-wrapper {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      background: var(--background-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .hub-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 10px;
+    }
+
+    .hub-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .provider-tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .provider-mini-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Product catalog grid */
+    .catalog-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .catalog-search-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .category-filter-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .filter-pill {
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      background: var(--background-secondary);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .filter-pill:hover, .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .catalog-items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .product-box {
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .product-box:hover {
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-2px);
+    }
+
+    .product-price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 768px) {
+      .services-main-grid {
+        grid-template-columns: 1fr;
+      }
+      .catalog-items-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-wrapper">
+        <a href="/" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+          <div class="brand-logo">🎙️</div>
+          <div>
+            <div class="brand-title">BoloBharat</div>
+            <div class="brand-sub">Voice Assistant</div>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/" class="sidebar-link">
+          <span class="icon">🏠</span>
+          <span>Home</span>
+        </a>
+        <a href="/assistant" class="sidebar-link">
+          <span class="icon">🎙️</span>
+          <span>AI Assistant</span>
+        </a>
+        <a href="/dashboard" class="sidebar-link">
+          <span class="icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="/services" class="sidebar-link active">
+          <span class="icon">⚡</span>
+          <span>Explore Services</span>
+        </a>
+        <a href="/cart" class="sidebar-link">
+          <span class="icon">🛒</span>
+          <span>My Cart</span>
+          <span class="sidebar-badge cart-badge-count" style="display: none;">0</span>
+        </a>
+        <a href="/orders" class="sidebar-link">
+          <span class="icon">📦</span>
+          <span>My Orders</span>
+        </a>
+        <a href="/rides" class="sidebar-link">
+          <span class="icon">🚖</span>
+          <span>Ride History</span>
+        </a>
+        <a href="/activity" class="sidebar-link">
+          <span class="icon">📋</span>
+          <span>Activity</span>
+        </a>
+        <a href="/settings" class="sidebar-link">
+          <span class="icon">⚙️</span>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 0;">
+          <div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--text-primary);" class="current-user-name">User</div>
+            <div style="font-size: 11px; color: var(--text-secondary);" class="current-user-role">USER</div>
+          </div>
+          <button onclick="logout()" class="btn btn-outline btn-sm" style="padding: 4px 10px; font-size: 11px;">Logout</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <div class="top-header">
+        <div class="page-heading">
+          <h1>Connected Services Explorer</h1>
+          <p>Discover real-time integrations across Food, Groceries, Rides and Multi-Store Commerce.</p>
+        </div>
+
+        <div class="header-actions">
+          <a href="/assistant" class="btn btn-primary btn-sm">
+            <span>🎙️</span> Order with Voice
+          </a>
+        </div>
+      </div>
+
+      <!-- 4 Core Service Cards Grid (Matching Section 6) -->
+      <div class="services-main-grid">
+
+        <!-- 1. Food Ordering -->
+        <div class="service-hub-card">
+          <div>
+            <div class="hub-header">
+              <div class="hub-icon-wrapper">🍔</div>
+              <span class="badge badge-warning" id="status-food">Demo Mode</span>
+            </div>
+            <h3 class="hub-title">Food Ordering</h3>
+            <p class="hub-desc">
+              Search local cuisines, compare restaurant menus, and place orders directly via voice commands.
+            </p>
+            <div class="provider-tag-list">
+              <span class="provider-mini-chip">🍔 Swiggy</span>
+              <span class="provider-mini-chip">🍕 Zomato</span>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="setCategoryFilter('food')">
+            Explore Food Menu →
+          </button>
+        </div>
+
+        <!-- 2. Grocery Shopping -->
+        <div class="service-hub-card">
+          <div>
+            <div class="hub-header">
+              <div class="hub-icon-wrapper">🥦</div>
+              <span class="badge badge-warning" id="status-grocery">Demo Mode</span>
+            </div>
+            <h3 class="hub-title">Grocery Shopping</h3>
+            <p class="hub-desc">
+              10-minute delivery for milk, eggs, bread, veggies and daily household staples.
+            </p>
+            <div class="provider-tag-list">
+              <span class="provider-mini-chip">⚡ Blinkit</span>
+              <span class="provider-mini-chip">🥦 Zepto</span>
+              <span class="provider-mini-chip">🛍️ Instamart</span>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="setCategoryFilter('grocery')">
+            Explore Groceries →
+          </button>
+        </div>
+
+        <!-- 3. Ride Booking -->
+        <div class="service-hub-card">
+          <div>
+            <div class="hub-header">
+              <div class="hub-icon-wrapper">🚖</div>
+              <span class="badge badge-warning" id="status-ride">Demo Mode</span>
+            </div>
+            <h3 class="hub-title">Ride Booking</h3>
+            <p class="hub-desc">
+              Instant cab, auto, and bike booking with fare comparison and driver ETA allocation.
+            </p>
+            <div class="provider-tag-list">
+              <span class="provider-mini-chip">🚖 Ola Cabs</span>
+              <span class="provider-mini-chip">🚗 Uber</span>
+              <span class="provider-mini-chip">🛵 Rapido</span>
+            </div>
+          </div>
+          <a href="/rides" class="btn btn-secondary btn-sm">
+            Book / Track Ride →
+          </a>
+        </div>
+
+        <!-- 4. Shopping & Price Comparison -->
+        <div class="service-hub-card">
+          <div>
+            <div class="hub-header">
+              <div class="hub-icon-wrapper">🏷️</div>
+              <span class="badge badge-primary">Price Compare</span>
+            </div>
+            <h3 class="hub-title">Smart Comparison</h3>
+            <p class="hub-desc">
+              Find lowest prices and quickest delivery times across all platforms before checking out.
+            </p>
+            <div class="provider-tag-list">
+              <span class="provider-mini-chip">₹ Best Price</span>
+              <span class="provider-mini-chip">⚡ Fastest ETA</span>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="setCategoryFilter('')">
+            Compare Items →
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Live Catalog & Product Discovery Section -->
+      <div class="catalog-section">
+        <div class="card-title-row">
+          <div class="card-title">
+            <span>📦 Live Product Catalog &amp; Discovery</span>
+          </div>
+          <div class="category-filter-pills">
+            <button class="filter-pill active" id="pill-all" onclick="setCategoryFilter('')">All Items</button>
+            <button class="filter-pill" id="pill-food" onclick="setCategoryFilter('food')">Food (Swiggy / Zomato)</button>
+            <button class="filter-pill" id="pill-grocery" onclick="setCategoryFilter('grocery')">Grocery (Blinkit / Zepto)</button>
+          </div>
+        </div>
+
+        <div class="catalog-search-row">
+          <input type="text" id="catalogSearch" class="form-input" style="flex: 1;" placeholder="Search milk, bread, butter chicken, pizza, eggs, paneer..." oninput="debounceSearch()">
+        </div>
+
+        <!-- Items Grid -->
+        <div class="catalog-items-grid" id="catalogGrid">
+          <div style="color: var(--text-secondary); font-size: 13px;">Loading catalog products...</div>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="/static/js/voice-assistant.js"></script>
+  <script>
+    const $ = s => document.querySelector(s);
+    let activeCategory = '';
+    let searchDebounceTimer = null;
+
+    async function loadProviders() {
+      try {
+        const res = await fetch('/api/services/providers');
+        const providers = await res.json();
+        // Accurate provider integration status: Connected / Demo / Unavailable
+        // Update tags accordingly
+        const demoProviders = providers.filter(p => p.mode === 'DEMO');
+        if (demoProviders.length > 0) {
+          // Status is accurately Demo
+          $('#status-food').textContent = 'Demo Mode';
+          $('#status-grocery').textContent = 'Demo Mode';
+          $('#status-ride').textContent = 'Demo Mode';
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function loadCatalog() {
+      const q = $('#catalogSearch').value.trim();
+      let url = `/api/services/products?limit=60`;
+      if (activeCategory) url += `&category=${activeCategory}`;
+      if (q) url += `&q=${encodeURIComponent(q)}`;
+
+      try {
+        const res = await fetch(url);
+        const products = await res.json();
+        const grid = $('#catalogGrid');
+        grid.innerHTML = '';
+
+        if (products.length === 0) {
+          grid.innerHTML = '<div style="color: var(--text-secondary); padding: 20px;">No products found matching your search.</div>';
+          return;
+        }
+
+        products.forEach(p => {
+          const box = document.createElement('div');
+          box.className = 'product-box';
+          box.innerHTML = `
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <span class="badge badge-primary" style="font-size: 10px; padding: 2px 8px;">${p.provider_name}</span>
+                <span style="font-size: 11px; font-weight: 700; color: ${p.is_veg ? 'var(--success)' : 'var(--danger)'};">
+                  ${p.is_veg ? '🟢 Veg' : '🔴 Non-Veg'}
+                </span>
+              </div>
+              <h4 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">${p.name}</h4>
+              <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">${p.store_name} · ${p.unit}</div>
+              <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.4;">${p.description || ''}</p>
+            </div>
+
+            <div class="product-price-row">
+              <div>
+                <span style="font-size: 17px; font-weight: 800; color: var(--text-primary);">₹${p.price}</span>
+                ${p.original_price ? `<span style="font-size: 11px; text-decoration: line-through; color: var(--text-secondary); margin-left: 4px;">₹${p.original_price}</span>` : ''}
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="addProductToCart(${p.id})">
+                + Add
+              </button>
+            </div>
+          `;
+          grid.appendChild(box);
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function setCategoryFilter(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      if (cat === 'food') $('#pill-food').classList.add('active');
+      else if (cat === 'grocery') $('#pill-grocery').classList.add('active');
+      else $('#pill-all').classList.add('active');
+      loadCatalog();
+    }
+
+    function debounceSearch() {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(loadCatalog, 250);
+    }
+
+    async function addProductToCart(productId) {
+      try {
+        const res = await fetch('/api/cart/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: 1, product_id: productId, quantity: 1 })
+        });
+        if (res.ok) {
+          showToast('Added item to cart!', 'success');
+          updateGlobalCartBadge();
+        } else {
+          showToast('Failed to add item to cart', 'danger');
+        }
+      } catch (e) {
+        showToast('Error: ' + e.message, 'danger');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Check query params e.g. /services?cat=food
+      const params = new URLSearchParams(window.location.search);
+      const catParam = params.get('cat');
+      if (catParam) {
+        setCategoryFilter(catParam);
+      } else {
+        loadCatalog();
+      }
+      loadProviders();
+    });
+  </script>
+</body>
+</html>

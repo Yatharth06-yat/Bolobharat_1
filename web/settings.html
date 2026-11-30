@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings &amp; Preferences · BoloBharat Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <script src="/static/js/auth-guard.js"></script>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-wrapper">
+        <a href="/" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+          <div class="brand-logo">🎙️</div>
+          <div>
+            <div class="brand-title">BoloBharat</div>
+            <div class="brand-sub">Voice Assistant</div>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/" class="sidebar-link">
+          <span class="icon">🏠</span>
+          <span>Home</span>
+        </a>
+        <a href="/assistant" class="sidebar-link">
+          <span class="icon">🎙️</span>
+          <span>AI Assistant</span>
+        </a>
+        <a href="/dashboard" class="sidebar-link">
+          <span class="icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="/services" class="sidebar-link">
+          <span class="icon">⚡</span>
+          <span>Explore Services</span>
+        </a>
+        <a href="/cart" class="sidebar-link">
+          <span class="icon">🛒</span>
+          <span>My Cart</span>
+          <span class="sidebar-badge cart-badge-count" style="display: none;">0</span>
+        </a>
+        <a href="/orders" class="sidebar-link">
+          <span class="icon">📦</span>
+          <span>My Orders</span>
+        </a>
+        <a href="/rides" class="sidebar-link">
+          <span class="icon">🚖</span>
+          <span>Ride History</span>
+        </a>
+        <a href="/activity" class="sidebar-link">
+          <span class="icon">📋</span>
+          <span>Activity</span>
+        </a>
+        <a href="/settings" class="sidebar-link active">
+          <span class="icon">⚙️</span>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 0;">
+          <div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--text-primary);" class="current-user-name">User</div>
+            <div style="font-size: 11px; color: var(--text-secondary);" class="current-user-role">USER</div>
+          </div>
+          <button onclick="logout()" class="btn btn-outline btn-sm" style="padding: 4px 10px; font-size: 11px;">Logout</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content" style="max-width: 980px;">
+      <!-- Top Header -->
+      <div class="top-header">
+        <div class="page-heading">
+          <h1>User Preferences &amp; Settings</h1>
+          <p>Customize your voice assistant, regional language, and connected service credentials.</p>
+        </div>
+
+        <div class="header-actions">
+          <button onclick="saveAllPreferences()" class="btn btn-primary btn-sm">
+            Save Preferences
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. Profile & Language Settings -->
+      <div class="card" style="margin-bottom: 24px;">
+        <div class="card-title-row">
+          <div class="card-title">
+            <span>👤 User Profile &amp; Regional Language</span>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" id="userName" class="form-input" value="Aryan Gupta">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone (Paytm Registered)</label>
+            <input type="text" id="userPhone" class="form-input" value="+91 98260 12345" readonly>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Default Assistant Spoken Language</label>
+          <select id="userLang" class="form-select">
+            <option value="hi-IN">हिन्दी · Hindi (India)</option>
+            <option value="en-IN">English (India)</option>
+            <option value="mr-IN">मराठी · Marathi (Maharashtra)</option>
+            <option value="gu-IN">ગુજરાતી · Gujarati (Gujarat)</option>
+            <option value="ta-IN">தமிழ் · Tamil (Tamil Nadu)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 2. Voice & Audio Settings -->
+      <div class="card" style="margin-bottom: 24px;">
+        <div class="card-title-row">
+          <div class="card-title">
+            <span>🎙️ Speech &amp; Voice Synthesis Controls</span>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Speech Rate (Speed)</label>
+            <select id="speechRate" class="form-select">
+              <option value="1.0">1.0x (Normal speed)</option>
+              <option value="0.9">0.9x (Relaxed &amp; Clear)</option>
+              <option value="1.15">1.15x (Fast pace)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Voice Synthesis Persona</label>
+            <select id="voiceSpeaker" class="form-select">
+              <option value="neural-natural">Natural Indian Neural Voice</option>
+              <option value="standard">Standard Web Speech</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 14px;">
+          <input type="checkbox" id="autoPlayAudio" checked>
+          <label for="autoPlayAudio" style="cursor: pointer; color: var(--text-primary); font-weight: 600;">
+            Automatically speak out response upon receiving AI reply
+          </label>
+        </div>
+      </div>
+
+      <!-- 3. Connected Services Status -->
+      <div class="card" style="margin-bottom: 24px;">
+        <div class="card-title-row">
+          <div class="card-title">
+            <span>🔌 Connected Provider Integrations</span>
+          </div>
+          <span class="badge badge-outline">Live Status</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+          <div style="padding: 12px; background: var(--background); border-radius: var(--radius-md); border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 13px; font-weight: 600;">🍔 Swiggy</span>
+            <span class="badge badge-warning" style="font-size: 10px;">Demo</span>
+          </div>
+          <div style="padding: 12px; background: var(--background); border-radius: var(--radius-md); border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 13px; font-weight: 600;">🍕 Zomato</span>
+            <span class="badge badge-warning" style="font-size: 10px;">Demo</span>
+          </div>
+          <div style="padding: 12px; background: var(--background); border-radius: var(--radius-md); border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 13px; font-weight: 600;">⚡ Blinkit</span>
+            <span class="badge badge-warning" style="font-size: 10px;">Demo</span>
+          </div>
+          <div style="padding: 12px; background: var(--background); border-radius: var(--radius-md); border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 13px; font-weight: 600;">🥦 Zepto</span>
+            <span class="badge badge-warning" style="font-size: 10px;">Demo</span>
+          </div>
+          <div style="padding: 12px; background: var(--background); border-radius: var(--radius-md); border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 13px; font-weight: 600;">🚖 Ola Cabs</span>
+            <span class="badge badge-warning" style="font-size: 10px;">Demo</span>
+          </div>
+          <div style="padding: 12px; background: var(--background); border-radius: var(--radius-md); border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 13px; font-weight: 600;">🚗 Uber</span>
+            <span class="badge badge-warning" style="font-size: 10px;">Demo</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Danger / Reset Zone -->
+      <div class="card" style="border-color: rgba(200, 75, 75, 0.4);">
+        <div class="card-title-row">
+          <div class="card-title" style="color: var(--danger);">
+            <span>⚠️ Hackathon Demo Reset</span>
+          </div>
+        </div>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+          Restore the database back to clean, freshly seeded sample state with mock orders, carts, and ride allocations.
+        </p>
+        <button onclick="resetDemoDatabase()" class="btn btn-danger btn-sm">
+          Reset Demo Database
+        </button>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="/static/js/voice-assistant.js"></script>
+  <script>
+    const $ = s => document.querySelector(s);
+
+    async function loadUserProfile() {
+      try {
+        const res = await fetch('/api/user/profile?user_id=1');
+        const user = await res.json();
+        if (user.preferred_language) {
+          $('#userLang').value = user.preferred_language;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function saveAllPreferences() {
+      const lang = $('#userLang').value;
+      try {
+        await fetch('/api/user/language', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: 1, language: lang })
+        });
+        showToast('Preferences saved successfully!', 'success');
+      } catch (e) {
+        showToast('Error saving preferences: ' + e.message, 'danger');
+      }
+    }
+
+    async function resetDemoDatabase() {
+      if (confirm('Reset entire demo database to clean sample state?')) {
+        try {
+          await fetch('/api/demo/reset', { method: 'POST' });
+          showToast('Database reset to fresh sample state', 'info');
+        } catch (e) {
+          showToast('Error resetting demo: ' + e.message, 'danger');
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadUserProfile);
+  </script>
+</body>
+</html>

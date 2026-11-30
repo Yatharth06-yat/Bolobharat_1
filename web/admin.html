@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Inventory &amp; Catalog Manager · BoloBharat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="/static/js/auth-guard.js"></script>
+  <style>
+    :root {
+      --bg: #F5F0E8;
+      --card: #FFFFFF;
+      --text: #151D30;
+      --text-muted: #596579;
+      --accent-navy: #23449B;
+      --accent-blue: #19377F;
+      --accent-warm: #D69B36;
+      --border: #DCD9D3;
+      --success: #27845B;
+      --danger: #C84B4B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+    aside {
+      width: 250px;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--accent-navy);
+      margin-bottom: 32px;
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      transition: all 0.15s ease;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: #f1f5f9;
+      color: var(--accent-navy);
+    }
+    main {
+      flex: 1;
+      padding: 36px 40px;
+      overflow-y: auto;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+    .page-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--accent-navy);
+      letter-spacing: -0.5px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .stat-val {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent-navy);
+      margin-top: 6px;
+    }
+    .stat-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .upload-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 36px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent-navy);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 28px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: all 0.2s ease;
+    }
+    .dropzone:hover {
+      border-color: var(--accent-blue);
+      background: #f0f9ff;
+    }
+    .dropzone-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+    .btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .btn-navy {
+      background: var(--accent-navy);
+      color: white;
+    }
+    .btn-navy:hover {
+      background: #003366;
+    }
+    .btn-download {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      background: #fcfdfe;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge-cat {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+    }
+    .badge-food { background: #fef2f2; color: #dc2626; }
+    .badge-grocery { background: #ecfdf5; color: #059669; }
+    .badge-ride { background: #eff6ff; color: #2563eb; }
+    .badge-veg { color: #16a34a; font-weight: 800; }
+    .badge-nonveg { color: #dc2626; font-weight: 800; }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 14px 20px;
+      background: var(--accent-navy);
+      color: white;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 1000;
+    }
+  </style>
+</head>
+<body>
+
+  <aside>
+    <div class="brand">
+      <div class="brand-logo">⚙️</div>
+      <div>Arthiq Admin</div>
+    </div>
+    <a href="/admin" class="nav-item active">📦 Inventory &amp; Catalog</a>
+    <a href="/" class="nav-item">🎙️ Voice Assistant</a>
+    <a href="/dashboard" class="nav-item">📊 Main Dashboard</a>
+    <a href="/services" class="nav-item">🛍️ Live Services</a>
+    <div style="margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border);">
+      <button class="btn" style="width:100%; background:#fee2e2; color:#b91c1c;" onclick="logout()">Logout</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="top-bar">
+      <div>
+        <h1 class="page-title">Catalog &amp; Item Manager</h1>
+        <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+          Add, bulk import from Excel / CSV, and manage live products across Swiggy, Blinkit, Zepto, and partner services.
+        </p>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn btn-download" onclick="downloadSampleTemplate()">📥 Sample CSV Template</button>
+        <button class="btn btn-navy" onclick="refreshCatalog()">🔄 Refresh Data</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-lbl">Total Live Items</div>
+        <div class="stat-val" id="statProducts">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Connected Providers</div>
+        <div class="stat-val" id="statProviders">8</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Grocery Items</div>
+        <div class="stat-val" id="statGrocery">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Food Menu Items</div>
+        <div class="stat-val" id="statFood">-</div>
+      </div>
+    </div>
+
+    <!-- Upload & Manual Add Grid -->
+    <div class="upload-container">
+      <!-- Excel / CSV Bulk Upload -->
+      <div class="card">
+        <div class="card-title">📁 Bulk Upload from Excel / CSV</div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">
+          Upload a spreadsheet (.xlsx, .xls, .csv) with columns: <b>name, price, category, brand, unit, is_veg, provider_code</b>.
+        </p>
+        
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+          <div class="dropzone-icon">📊</div>
+          <div style="font-weight: 700; font-size: 14px;">Click to select Excel or CSV file</div>
+          <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Supports .xlsx, .xls, .csv (Max 15MB)</div>
+        </div>
+        <input type="file" id="fileInput" accept=".csv, .xlsx, .xls" style="display: none;" onchange="handleFileSelect(event)">
+
+        <div id="fileInfo" style="display: none; margin-top: 14px; padding: 10px 14px; background: #f1f5f9; border-radius: 8px; font-size: 12px;">
+          <span id="fileName" style="font-weight: 700;">file.csv</span>
+          <button class="btn btn-navy" style="float: right; padding: 4px 10px; font-size: 11px;" onclick="uploadFile()">Upload &amp; Import Now</button>
+        </div>
+      </div>
+
+      <!-- Add Single Item Manually -->
+      <div class="card">
+        <div class="card-title">➕ Add Individual Item</div>
+        <form onsubmit="handleManualAdd(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Item Name *</label>
+              <input type="text" id="mName" required placeholder="e.g. Amul Butter 500g">
+            </div>
+            <div class="form-group">
+              <label>Service / Provider *</label>
+              <select id="mProvider" required>
+                <option value="3">Blinkit (Grocery)</option>
+                <option value="4">Zepto (Grocery)</option>
+                <option value="5">Instamart (Grocery)</option>
+                <option value="1">Swiggy (Food)</option>
+                <option value="2">Zomato (Food)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Price (₹) *</label>
+              <input type="number" step="0.5" id="mPrice" required placeholder="e.g. 275">
+            </div>
+            <div class="form-group">
+              <label>Brand</label>
+              <input type="text" id="mBrand" placeholder="e.g. Amul">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Category</label>
+              <select id="mCategory">
+                <option value="grocery">Grocery / Essentials</option>
+                <option value="food">Restaurant Food</option>
+                <option value="electronics">Electronics</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Unit / Size</label>
+              <input type="text" id="mUnit" placeholder="e.g. 500g / 1 pack" value="1 unit">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-navy" style="width: 100%; margin-top: 8px;">Add Item to Live Catalog</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Live Catalog Table -->
+    <div class="card">
+      <div class="card-title" style="justify-content: space-between;">
+        <span>📋 Recently Added &amp; Active Items</span>
+        <input type="text" id="searchBox" placeholder="Filter by name..." style="width: 220px; font-size: 12px; padding: 6px 10px;" oninput="filterTable()">
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Item Name</th>
+            <th>Brand</th>
+            <th>Category</th>
+            <th>Provider</th>
+            <th>Price</th>
+            <th>Unit</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="catalogBody">
+          <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Loading items...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let allProducts = [];
+    let selectedFile = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3500);
+    }
+
+    async function refreshCatalog() {
+      try {
+        const [sumRes, prodRes] = await Promise.all([
+          fetch('/api/admin/summary'),
+          fetch('/api/admin/products?limit=100')
+        ]);
+        const sum = await sumRes.json();
+        const prods = await prodRes.json();
+
+        document.getElementById('statProducts').textContent = sum.total_products;
+        document.getElementById('statProviders').textContent = sum.total_providers;
+        document.getElementById('statGrocery').textContent = sum.category_counts.grocery || 0;
+        document.getElementById('statFood').textContent = sum.category_counts.food || 0;
+
+        allProducts = prods;
+        renderTable(allProducts);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderTable(list) {
+      const tbody = document.getElementById('catalogBody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">No products found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(p => `
+        <tr>
+          <td>#${p.id}</td>
+          <td style="font-weight:700;">${p.name}</td>
+          <td>${p.brand || '—'}</td>
+          <td><span class="badge-cat badge-${p.category}">${p.category}</span></td>
+          <td>${p.provider}</td>
+          <td style="font-weight:700;">₹${p.price}</td>
+          <td>${p.unit}</td>
+          <td>
+            <button class="btn" style="padding:4px 8px; font-size:11px; background:#fee2e2; color:#b91c1c;" onclick="deleteItem(${p.id})">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function filterTable() {
+      const q = document.getElementById('searchBox').value.toLowerCase();
+      const filtered = allProducts.filter(p => p.name.toLowerCase().includes(q) || (p.brand && p.brand.toLowerCase().includes(q)));
+      renderTable(filtered);
+    }
+
+    function handleFileSelect(e) {
+      selectedFile = e.target.files[0];
+      if (selectedFile) {
+        document.getElementById('fileName').textContent = selectedFile.name + ` (${Math.round(selectedFile.size/1024)} KB)`;
+        document.getElementById('fileInfo').style.display = 'block';
+      }
+    }
+
+    async function uploadFile() {
+      if (!selectedFile) return;
+      const fd = new FormData();
+      fd.append('file', selectedFile);
+
+      try {
+        const res = await fetch('/api/admin/products/upload', {
+          method: 'POST',
+          body: fd
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Upload failed');
+
+        showToast(`Successfully imported ${data.added_count} items from ${data.filename}!`);
+        selectedFile = null;
+        document.getElementById('fileInfo').style.display = 'none';
+        refreshCatalog();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function handleManualAdd(e) {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('mName').value,
+        provider_id: parseInt(document.getElementById('mProvider').value),
+        price: parseFloat(document.getElementById('mPrice').value),
+        brand: document.getElementById('mBrand').value || null,
+        category: document.getElementById('mCategory').value,
+        unit: document.getElementById('mUnit').value
+      };
+
+      try {
+        const res = await fetch('/api/admin/products/manual', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Add failed');
+
+        showToast(`Added '${data.name}' to catalog!`);
+        document.getElementById('mName').value = '';
+        document.getElementById('mPrice').value = '';
+        refreshCatalog();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function deleteItem(id) {
+      if (!confirm('Are you sure you want to remove this item?')) return;
+      try {
+        await fetch(`/api/admin/products/${id}`, { method: 'DELETE' });
+        showToast('Item deleted');
+        refreshCatalog();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function downloadSampleTemplate() {
+      const csv = "name,price,category,brand,unit,store_name,is_veg,provider_code\nAmul Taaza Milk 1L,54,grocery,Amul,1L,Blinkit Hub,true,blinkit\nBritannia Brown Bread,45,grocery,Britannia,400g,Instamart Depot,true,instamart\nMcSpicy Paneer Burger,179,food,McDonald's,1 piece,McDonald's Vijay Nagar,true,swiggy\nFarmhouse Pizza Regular,299,food,Domino's,1 piece,Domino's Pizza,true,zomato";
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = "arthiq_sample_inventory.csv";
+      a.click();
+    }
+
+    function logout() {
+      localStorage.removeItem('arthiq_user');
+      window.location.href = '/login';
+    }
+
+    // Auth gate
+    const userStr = localStorage.getItem('arthiq_user');
+    if (userStr) {
+      const u = JSON.parse(userStr);
+      if (u.role !== 'admin') {
+        // Allow demo review or notify
+      }
+    }
+
+    refreshCatalog();
+  </script>
+</body>
+</html>

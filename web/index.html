@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BoloBharat · Universal Voice AI Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <script src="/static/js/auth-guard.js"></script>
+  <style>
+    /* Landing page specific layout matching IoTify Lab */
+    .hero-section {
+      min-height: calc(100vh - 84px);
+      display: flex;
+      align-items: center;
+      padding: 40px 48px 60px;
+      position: relative;
+      background: var(--background);
+      overflow: hidden;
+    }
+
+    .hero-content {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 48px;
+      align-items: center;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+      z-index: 2;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .hero-heading {
+      font-size: 54px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: var(--text-primary);
+    }
+
+    .hero-subhead {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: var(--primary);
+      animation: blink 1s infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .hero-paragraph {
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      max-width: 580px;
+    }
+
+    .hero-btn-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-metrics-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    .hero-metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid var(--border);
+    }
+
+    /* Right Centerpiece Visual matching IoTify board illustration */
+    .hero-right {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 480px;
+    }
+
+    .tech-showcase-container {
+      position: relative;
+      width: 440px;
+      height: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .central-voice-core {
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle at 35% 35%, #3963CE, var(--primary) 70%, #152554 100%);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 16px 40px rgba(35, 68, 155, 0.4), inset -4px -6px 14px rgba(15, 29, 68, 0.8), inset 4px 6px 12px rgba(255, 255, 255, 0.4);
+      z-index: 10;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .central-voice-core:hover {
+      transform: scale(1.05);
+    }
+
+    .core-mic-icon {
+      font-size: 44px;
+      color: #FFFFFF;
+    }
+
+    .core-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.9);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .pulsing-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px dashed rgba(35, 68, 155, 0.35);
+      pointer-events: none;
+    }
+
+    .pulsing-ring-1 {
+      width: 220px;
+      height: 220px;
+      animation: rotate-slow 24s linear infinite;
+    }
+
+    .pulsing-ring-2 {
+      width: 320px;
+      height: 320px;
+      border: 1px solid rgba(220, 217, 211, 0.8);
+    }
+
+    /* Hardware / Service Callout Chips around center */
+    .callout-chip {
+      position: absolute;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      z-index: 5;
+      transition: all 0.2s ease;
+      cursor: default;
+      white-space: nowrap;
+    }
+
+    .callout-chip:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .callout-icon-box {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      background: var(--background-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .chip-top-left { top: 20px; left: -10px; }
+    .chip-mid-left { top: 180px; left: -50px; }
+    .chip-bot-left { bottom: 30px; left: -10px; }
+
+    .chip-top-right { top: 20px; right: -10px; }
+    .chip-mid-right { top: 180px; right: -50px; }
+    .chip-bot-right { bottom: 30px; right: -10px; }
+
+    /* SVG Lines connecting chips to center core */
+    .connection-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    /* Landing Page Feature Section */
+    .section-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 80px 24px;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 50px;
+    }
+
+    .section-tag {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    .section-title {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .section-desc {
+      font-size: 16px;
+      color: var(--text-secondary);
+    }
+
+    .services-grid-landing {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: all 0.25s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: #B5B2AB;
+    }
+
+    .feature-icon-wrapper {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-md);
+      background: var(--background-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: var(--primary);
+    }
+
+    .feature-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .feature-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .feature-providers {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Voice Interactive Live Try Card */
+    .live-voice-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      align-items: center;
+      margin-top: 40px;
+    }
+
+    /* Footer */
+    .landing-footer {
+      background: var(--background-secondary);
+      border-top: 1px solid var(--border);
+      padding: 50px 48px 30px;
+      margin-top: 80px;
+    }
+
+    .footer-content {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 30px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-bottom {
+      max-width: 1280px;
+      margin: 20px auto 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 1024px) {
+      .hero-content {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero-left {
+        align-items: center;
+      }
+      .hero-heading {
+        font-size: 40px;
+      }
+      .services-grid-landing {
+        grid-template-columns: 1fr;
+      }
+      .live-voice-box {
+        grid-template-columns: 1fr;
+      }
+      .hero-right {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar matching IoTify Lab -->
+  <nav class="landing-navbar">
+    <!-- Left: Brand Logo + Product Name -->
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <div class="brand-logo" style="width: 44px; height: 44px; border-radius: 50%; font-size: 22px;">
+        🎙️
+      </div>
+      <div>
+        <div class="brand-title" style="font-size: 20px;">BoloBharat</div>
+        <div class="brand-sub" style="font-size: 11px;">Universal Voice AI · Bharat</div>
+      </div>
+    </div>
+
+    <!-- Center: Spacious Nav Pills with Active Royal Blue Background -->
+    <div class="nav-pill-group">
+      <a href="/" class="nav-pill active">Home</a>
+      <a href="#about" class="nav-pill">About</a>
+      <a href="/services" class="nav-pill">Services</a>
+      <a href="/assistant" class="nav-pill">AI Assistant</a>
+      <a href="/orders" class="nav-pill">My Orders</a>
+      <a href="/activity" class="nav-pill">Activity</a>
+    </div>
+
+    <!-- Right: User Info / Logout + Royal Blue Start Talking CTA -->
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <span class="badge badge-outline current-user-name" style="font-weight: 700;">User</span>
+      <button onclick="logout()" class="btn btn-outline btn-sm" title="Sign Out">Sign Out</button>
+      <a href="/dashboard" class="btn btn-secondary btn-sm" style="font-weight: 600;">
+        Dashboard
+      </a>
+      <a href="/assistant" class="btn btn-primary" style="padding: 10px 20px;">
+        <span>🎙️</span>
+        <span>Start Talking</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <!-- Left side -->
+      <div class="hero-left">
+        <div class="hero-badge">
+          <span class="hero-badge-dot"></span>
+          <span>YOUR PERSONAL VOICE AI ASSISTANT</span>
+        </div>
+
+        <h1 class="hero-heading">
+          Your Everyday World,<br>
+          Powered by Voice.
+        </h1>
+
+        <div class="hero-subhead">
+          <span>Hands-on voice control for </span>
+          <span id="typewriterText" style="color: var(--primary);">Food, Groceries &amp; Cabs</span>
+          <span class="typing-cursor"></span>
+        </div>
+
+        <p class="hero-paragraph">
+          One intelligent assistant for food ordering, grocery shopping, ride booking and everyday services. Just speak naturally in Hindi, Hinglish or English and let AI handle the rest.
+        </p>
+
+        <div class="hero-btn-row">
+          <a href="/assistant" class="btn btn-primary btn-lg">
+            <span>Start Talking</span>
+            <span>→</span>
+          </a>
+          <a href="/services" class="btn btn-secondary btn-lg">
+            <span>Explore Services</span>
+          </a>
+          <a href="#about" class="btn btn-outline btn-lg">
+            <span>Learn More</span>
+          </a>
+        </div>
+
+        <!-- Metric Badges Row matching IoTify school connect metrics -->
+        <div class="hero-metrics-row">
+          <div class="hero-metric-pill">
+            <span>🌐</span>
+            <span>Multilingual AI (Hindi &amp; English)</span>
+          </div>
+          <div class="hero-metric-pill">
+            <span>⚡</span>
+            <span>Voice First (Real-Time STT/TTS)</span>
+          </div>
+          <div class="hero-metric-pill">
+            <span>🛵</span>
+            <span>Smart Automation (Swiggy, Blinkit, Ola)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right side Tech Showcase Illustration -->
+      <div class="hero-right">
+        <div class="tech-showcase-container">
+          <!-- Pulsing Background Rings -->
+          <div class="pulsing-ring pulsing-ring-1"></div>
+          <div class="pulsing-ring pulsing-ring-2"></div>
+
+          <!-- SVG Lines connecting chips to central core -->
+          <svg class="connection-svg" viewBox="0 0 440 440">
+            <!-- Top Left to Center -->
+            <path d="M 120 50 L 170 160 L 220 220" stroke="#23449B" stroke-width="1.5" stroke-dasharray="3 3" fill="none" opacity="0.4"/>
+            <!-- Mid Left to Center -->
+            <path d="M 110 200 L 160 210 L 220 220" stroke="#23449B" stroke-width="1.5" stroke-dasharray="3 3" fill="none" opacity="0.4"/>
+            <!-- Bot Left to Center -->
+            <path d="M 110 370 L 170 300 L 220 220" stroke="#23449B" stroke-width="1.5" stroke-dasharray="3 3" fill="none" opacity="0.4"/>
+            <!-- Top Right to Center -->
+            <path d="M 320 50 L 270 160 L 220 220" stroke="#23449B" stroke-width="1.5" stroke-dasharray="3 3" fill="none" opacity="0.4"/>
+            <!-- Mid Right to Center -->
+            <path d="M 330 200 L 280 210 L 220 220" stroke="#23449B" stroke-width="1.5" stroke-dasharray="3 3" fill="none" opacity="0.4"/>
+            <!-- Bot Right to Center -->
+            <path d="M 330 370 L 270 300 L 220 220" stroke="#23449B" stroke-width="1.5" stroke-dasharray="3 3" fill="none" opacity="0.4"/>
+          </svg>
+
+          <!-- Central Voice Core -->
+          <div class="central-voice-core" id="landingOrb" onclick="window.location.href='/assistant'">
+            <div class="core-mic-icon">🎙️</div>
+            <div class="core-label">BoloBharat Voice</div>
+          </div>
+
+          <!-- Connected Service Callout Chips matching Jetson specs chips -->
+          <div class="callout-chip chip-top-left">
+            <div class="callout-icon-box">🍔</div>
+            <div>
+              <div>Food Delivery</div>
+              <div style="font-size: 10px; color: var(--text-secondary); font-weight: 500;">Swiggy &amp; Zomato</div>
+            </div>
+          </div>
+
+          <div class="callout-chip chip-mid-left">
+            <div class="callout-icon-box">⚡</div>
+            <div>
+              <div>10-Min Grocery</div>
+              <div style="font-size: 10px; color: var(--text-secondary); font-weight: 500;">Blinkit · Zepto · Instamart</div>
+            </div>
+          </div>
+
+          <div class="callout-chip chip-bot-left">
+            <div class="callout-icon-box">💳</div>
+            <div>
+              <div>Voice Checkout</div>
+              <div style="font-size: 10px; color: var(--text-secondary); font-weight: 500;">Paytm UPI Authorized</div>
+            </div>
+          </div>
+
+          <div class="callout-chip chip-top-right">
+            <div class="callout-icon-box">🚖</div>
+            <div>
+              <div>Cab &amp; Auto Hailing</div>
+              <div style="font-size: 10px; color: var(--text-secondary); font-weight: 500;">Ola · Uber · Rapido</div>
+            </div>
+          </div>
+
+          <div class="callout-chip chip-mid-right">
+            <div class="callout-icon-box">🗣️</div>
+            <div>
+              <div>Natural Speech</div>
+              <div style="font-size: 10px; color: var(--text-secondary); font-weight: 500;">Hindi, Hinglish &amp; English</div>
+            </div>
+          </div>
+
+          <div class="callout-chip chip-bot-right">
+            <div class="callout-icon-box">🧠</div>
+            <div>
+              <div>Multi-Turn Memory</div>
+              <div style="font-size: 10px; color: var(--text-secondary); font-weight: 500;">Context-Aware Pipeline</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll Hint matching IoTify bottom caption -->
+    <a href="#services-overview" class="scroll-hint">
+      <span>SCROLL TO EXPLORE</span>
+      <span>↓</span>
+    </a>
+  </section>
+
+  <!-- Services Overview Section -->
+  <section id="services-overview" class="section-container">
+    <div class="section-header">
+      <span class="section-tag">UNIFIED COMMERCE ECOSYSTEM</span>
+      <h2 class="section-title">One Voice for Every Daily Need</h2>
+      <p class="section-desc">
+        No more juggling between five different apps. Speak your desire and BoloBharat orchestrates the order across leading Indian service providers.
+      </p>
+    </div>
+
+    <div class="services-grid-landing">
+      <!-- Food -->
+      <div class="feature-card">
+        <div class="feature-icon-wrapper">🍕</div>
+        <h3 class="feature-title">Food Ordering</h3>
+        <p class="feature-text">
+          Craving biryani or pizza? Search dishes across restaurants, compare delivery charges, and place food orders using your voice.
+        </p>
+        <div class="feature-providers">
+          <span class="badge badge-outline">Swiggy</span>
+          <span class="badge badge-outline">Zomato</span>
+        </div>
+      </div>
+
+      <!-- Grocery -->
+      <div class="feature-card">
+        <div class="feature-icon-wrapper">🥦</div>
+        <h3 class="feature-title">Quick Grocery</h3>
+        <p class="feature-text">
+          Need milk, bread, or fresh fruits in 10 minutes? BoloBharat finds the freshest inventory and adds items to your cart instantly.
+        </p>
+        <div class="feature-providers">
+          <span class="badge badge-outline">Blinkit</span>
+          <span class="badge badge-outline">Zepto</span>
+          <span class="badge badge-outline">Instamart</span>
+        </div>
+      </div>
+
+      <!-- Rides -->
+      <div class="feature-card">
+        <div class="feature-icon-wrapper">🚗</div>
+        <h3 class="feature-title">Ride Hailing</h3>
+        <p class="feature-text">
+          "Mujhe airport jaana hai" — instantly compares cab fares across categories, allocates the nearest driver, and shares ride OTP.
+        </p>
+        <div class="feature-providers">
+          <span class="badge badge-outline">Ola Cabs</span>
+          <span class="badge badge-outline">Uber</span>
+          <span class="badge badge-outline">Rapido</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Interactive Voice Box -->
+    <div class="live-voice-box" id="about">
+      <div>
+        <span class="badge badge-primary" style="margin-bottom: 12px;">HOW IT WORKS</span>
+        <h3 style="font-size: 28px; font-weight: 800; margin-bottom: 14px; color: var(--text-primary);">
+          Just Speak Naturally in Any Dialect
+        </h3>
+        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px;">
+          BoloBharat utilizes phonetic normalizers trained on Indian conversational patterns. It remembers your preferences, confirms essential details, and secures purchases with authorized Paytm checkout.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600;">
+            <span style="color: var(--primary);">✓</span> "मुझे दूध चाहिए" → Selects Amul Gold milk &amp; adds to cart
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600;">
+            <span style="color: var(--primary);">✓</span> "Mujhe cab book karni hai" → Prompts destination and books nearest cab
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600;">
+            <span style="color: var(--primary);">✓</span> "Mera order kahan hai?" → Live real-time delivery status
+          </div>
+        </div>
+      </div>
+
+      <div style="background: var(--background); border-radius: var(--radius-lg); padding: 28px; border: 1px solid var(--border); text-align: center;">
+        <div style="font-size: 13px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 16px;">
+          Test BoloBharat Voice Right Now
+        </div>
+        <div style="display: flex; justify-content: center; margin-bottom: 16px;">
+          <button class="voice-orb-button" id="previewMicBtn" onclick="window.location.href='/assistant'">
+            🎙️
+          </button>
+        </div>
+        <p style="font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 14px;">
+          Tap to start voice conversation
+        </p>
+        <div style="display: flex; justify-content: center; gap: 10px;">
+          <a href="/assistant" class="btn btn-primary btn-sm">Launch Assistant</a>
+          <a href="/dashboard" class="btn btn-secondary btn-sm">Open Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="landing-footer">
+    <div class="footer-content">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="brand-logo" style="width: 36px; height: 36px; font-size: 18px;">🎙️</div>
+        <div>
+          <div style="font-size: 17px; font-weight: 800; color: var(--text-primary);">BoloBharat</div>
+          <div style="font-size: 11px; color: var(--text-secondary);">Universal Voice Assistant for India</div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 24px; font-size: 14px; font-weight: 600;">
+        <a href="/services" style="color: var(--text-secondary);">Services</a>
+        <a href="/assistant" style="color: var(--text-secondary);">Voice AI</a>
+        <a href="/orders" style="color: var(--text-secondary);">Orders</a>
+        <a href="/rides" style="color: var(--text-secondary);">Rides</a>
+        <a href="/activity" style="color: var(--text-secondary);">Activity</a>
+        <a href="/settings" style="color: var(--text-secondary);">Settings</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>© 2026 BoloBharat AI Assistant. Built for Paytm AI Hackathon.</div>
+      <div style="display: flex; gap: 16px;">
+        <span>Clean Ivory &amp; Royal Blue Edition</span>
+        <span>•</span>
+        <span>Production Ready</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Voice Quick Launcher -->
+  <a href="/assistant" class="floating-voice-fab" title="Open Voice Assistant">
+    🎙️
+  </a>
+
+  <script src="/static/js/voice-assistant.js"></script>
+  <script>
+    // Simple typewriter text effect for hero
+    const phrases = [
+      'Food, Groceries & Cabs',
+      'Swiggy, Blinkit & Ola',
+      'Instant Voice Checkout',
+      'Hindi, Hinglish & English'
+    ];
+    let pIdx = 0;
+    let charIdx = 0;
+    let isDeleting = false;
+    const typeEl = document.getElementById('typewriterText');
+
+    function typeLoop() {
+      const current = phrases[pIdx];
+      if (isDeleting) {
+        typeEl.textContent = current.substring(0, charIdx - 1);
+        charIdx--;
+      } else {
+        typeEl.textContent = current.substring(0, charIdx + 1);
+        charIdx++;
+      }
+
+      let speed = isDeleting ? 40 : 80;
+      if (!isDeleting && charIdx === current.length) {
+        speed = 2000;
+        isDeleting = true;
+      } else if (isDeleting && charIdx === 0) {
+        isDeleting = false;
+        pIdx = (pIdx + 1) % phrases.length;
+        speed = 400;
+      }
+      setTimeout(typeLoop, speed);
+    }
+    setTimeout(typeLoop, 1000);
+  </script>
+</body>
+</html>

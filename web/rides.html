@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cab &amp; Ride Tracking · BoloBharat Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <script src="/static/js/auth-guard.js"></script>
+  <style>
+    .ride-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .route-visual-box {
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .route-line-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dot-pickup {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .dash-line {
+      width: 2px;
+      height: 28px;
+      background: repeating-linear-gradient(to bottom, var(--primary) 0, var(--primary) 3px, transparent 3px, transparent 6px);
+    }
+
+    .dot-dest {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--danger);
+    }
+
+    .estimate-form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 28px;
+    }
+
+    .estimate-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .compare-result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-wrapper">
+        <a href="/" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+          <div class="brand-logo">🎙️</div>
+          <div>
+            <div class="brand-title">BoloBharat</div>
+            <div class="brand-sub">Voice Assistant</div>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/" class="sidebar-link">
+          <span class="icon">🏠</span>
+          <span>Home</span>
+        </a>
+        <a href="/assistant" class="sidebar-link">
+          <span class="icon">🎙️</span>
+          <span>AI Assistant</span>
+        </a>
+        <a href="/dashboard" class="sidebar-link">
+          <span class="icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="/services" class="sidebar-link">
+          <span class="icon">⚡</span>
+          <span>Explore Services</span>
+        </a>
+        <a href="/cart" class="sidebar-link">
+          <span class="icon">🛒</span>
+          <span>My Cart</span>
+          <span class="sidebar-badge cart-badge-count" style="display: none;">0</span>
+        </a>
+        <a href="/orders" class="sidebar-link">
+          <span class="icon">📦</span>
+          <span>My Orders</span>
+        </a>
+        <a href="/rides" class="sidebar-link active">
+          <span class="icon">🚖</span>
+          <span>Ride History</span>
+        </a>
+        <a href="/activity" class="sidebar-link">
+          <span class="icon">📋</span>
+          <span>Activity</span>
+        </a>
+        <a href="/settings" class="sidebar-link">
+          <span class="icon">⚙️</span>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 0;">
+          <div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--text-primary);" class="current-user-name">User</div>
+            <div style="font-size: 11px; color: var(--text-secondary);" class="current-user-role">USER</div>
+          </div>
+          <button onclick="logout()" class="btn btn-outline btn-sm" style="padding: 4px 10px; font-size: 11px;">Logout</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <div class="top-header">
+        <div class="page-heading">
+          <h1>Cab Booking &amp; Ride Tracking</h1>
+          <p>Real-time fares, driver allocation and booking history across Ola, Uber and Rapido.</p>
+        </div>
+
+        <div class="header-actions">
+          <a href="/assistant" class="btn btn-primary btn-sm">
+            <span>🎙️</span> "Mujhe cab chahiye"
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Fare Compare & Book Box -->
+      <div class="estimate-form-card">
+        <div class="card-title" style="margin-bottom: 16px;">
+          <span>🚖 Compare Fares &amp; Instant Book</span>
+        </div>
+
+        <div class="estimate-row">
+          <input type="text" id="pickLoc" class="form-input" style="flex: 1;" placeholder="Pickup (e.g. Vijay Nagar, Indore)" value="Vijay Nagar, Indore">
+          <input type="text" id="destLoc" class="form-input" style="flex: 1;" placeholder="Destination (e.g. Super Corridor / Airport)" value="Indore Airport">
+          <button onclick="compareRides()" class="btn btn-primary">
+            Compare Cabs
+          </button>
+        </div>
+
+        <div id="compareResults" style="display: none; margin-top: 16px;">
+          <!-- Dynamically populated ride estimates -->
+        </div>
+      </div>
+
+      <!-- Booked Rides List -->
+      <div class="card-title" style="margin-bottom: 16px;">
+        <span>Recent &amp; Active Bookings</span>
+      </div>
+
+      <div id="ridesList">
+        <div style="color: var(--text-secondary); font-size: 13px;">Loading ride bookings...</div>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="/static/js/voice-assistant.js"></script>
+  <script>
+    const $ = s => document.querySelector(s);
+
+    async function compareRides() {
+      const p = $('#pickLoc').value.trim() || 'Vijay Nagar, Indore';
+      const d = $('#destLoc').value.trim() || 'Indore Airport';
+      const resContainer = $('#compareResults');
+
+      resContainer.style.display = 'block';
+      resContainer.innerHTML = '<div style="font-size: 13px; color: var(--text-secondary);">Calculating live fare estimates...</div>';
+
+      try {
+        const res = await fetch(`/api/rides/estimates?pickup=${encodeURIComponent(p)}&destination=${encodeURIComponent(d)}`);
+        const options = await res.json();
+        resContainer.innerHTML = `<div style="font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">Available Cab Options for: ${p} → ${d}</div>`;
+
+        options.forEach(opt => {
+          const item = document.createElement('div');
+          item.className = 'compare-result-item';
+          item.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="font-size: 24px;">🚖</div>
+              <div>
+                <div style="font-weight: 700; font-size: 14px; color: var(--text-primary);">${opt.provider_name} · ${opt.category}</div>
+                <div style="font-size: 12px; color: var(--text-secondary);">ETA: ${opt.eta_mins} mins · ${opt.distance_km} km</div>
+              </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 14px;">
+              <span style="font-size: 18px; font-weight: 800; color: var(--text-primary);">₹${opt.estimated_fare}</span>
+              <button class="btn btn-primary btn-sm" onclick="bookRide('${opt.provider_code}', '${opt.category}', '${p}', '${d}', ${opt.estimated_fare})">
+                Book Ride
+              </button>
+            </div>
+          `;
+          resContainer.appendChild(item);
+        });
+      } catch (err) {
+        resContainer.innerHTML = `<div style="color: var(--danger);">Failed to calculate fares: ${err.message}</div>`;
+      }
+    }
+
+    async function bookRide(code, cat, pick, dest, fare) {
+      try {
+        const res = await fetch('/api/rides/book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_id: 1,
+            provider_code: code,
+            ride_category: cat,
+            pickup_location: pick,
+            destination_location: dest,
+            estimated_fare: fare
+          })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          showToast(`Cab booked with ${data.provider}! OTP: ${data.otp}`, 'success');
+          $('#compareResults').style.display = 'none';
+          loadRides();
+        } else {
+          showToast('Failed to book ride', 'danger');
+        }
+      } catch (e) {
+        showToast('Error: ' + e.message, 'danger');
+      }
+    }
+
+    async function loadRides() {
+      try {
+        const res = await fetch('/api/rides?limit=20');
+        const rides = await res.json();
+        const container = $('#ridesList');
+        container.innerHTML = '';
+
+        if (!rides || rides.length === 0) {
+          container.innerHTML = '<div style="color: var(--text-secondary); font-size: 13px;">No past or active rides found.</div>';
+          return;
+        }
+
+        rides.forEach(r => {
+          const card = document.createElement('div');
+          card.className = 'ride-card';
+          card.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="badge badge-primary">${r.provider}</span>
+                  <span style="font-weight: 700; font-size: 15px; color: var(--text-primary);">${r.ride_category}</span>
+                </div>
+                <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+                  ${r.created_at.slice(0, 16).replace('T', ' ')}
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="badge ${r.status === 'CONFIRMED' ? 'badge-primary' : r.status === 'COMPLETED' ? 'badge-success' : 'badge-danger'}">
+                  ${r.status}
+                </span>
+                ${(r.status !== 'COMPLETED' && r.status !== 'CANCELLED') ? `
+                  <button class="btn btn-danger btn-sm" onclick="cancelRide(${r.id})">Cancel</button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Driver & Vehicle Details -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+              <div style="display: flex; align-items: center; gap: 14px;">
+                <div style="width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--background); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                  🚗
+                </div>
+                <div>
+                  <div style="font-weight: 700; font-size: 14px; color: var(--text-primary);">${r.driver_name || 'Driver Allocated'}</div>
+                  <div style="font-size: 12px; color: var(--text-secondary);">${r.vehicle || 'Standard Vehicle'} · 📞 ${r.driver_phone || 'Protected Number'}</div>
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 16px;">
+                <div style="padding: 6px 14px; background: rgba(35, 68, 155, 0.08); border: 1px solid rgba(35, 68, 155, 0.2); border-radius: var(--radius-md); text-align: center;">
+                  <div style="font-size: 10px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;">Ride OTP</div>
+                  <div style="font-size: 16px; font-weight: 800; color: var(--primary); letter-spacing: 0.1em;">${r.otp || '----'}</div>
+                </div>
+                <div style="text-align: right;">
+                  <div style="font-size: 11px; color: var(--text-secondary);">Fare</div>
+                  <div style="font-size: 18px; font-weight: 800; color: var(--text-primary);">₹${r.fare}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Route Visual Box -->
+            <div class="route-visual-box">
+              <div class="route-line-col">
+                <div class="dot-pickup"></div>
+                <div class="dash-line"></div>
+                <div class="dot-dest"></div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13px;">
+                <div>
+                  <span style="color: var(--text-secondary); font-size: 11px; text-transform: uppercase; font-weight: 700;">Pickup:</span>
+                  <div style="font-weight: 600; color: var(--text-primary);">${r.pickup}</div>
+                </div>
+                <div>
+                  <span style="color: var(--text-secondary); font-size: 11px; text-transform: uppercase; font-weight: 700;">Destination:</span>
+                  <div style="font-weight: 600; color: var(--text-primary);">${r.destination}</div>
+                </div>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function cancelRide(rideId) {
+      if (confirm('Cancel this cab booking?')) {
+        try {
+          const res = await fetch(`/api/rides/${rideId}/cancel`, { method: 'POST' });
+          if (res.ok) {
+            showToast('Ride cancelled', 'info');
+            loadRides();
+          } else {
+            const err = await res.json();
+            showToast(err.detail || 'Failed to cancel ride', 'danger');
+          }
+        } catch (e) {
+          showToast('Error: ' + e.message, 'danger');
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadRides);
+  </script>
+</body>
+</html>

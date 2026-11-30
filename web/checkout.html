@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout · BoloBharat Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <script src="/static/js/auth-guard.js"></script>
+  <style>
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .address-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      background: var(--surface);
+      transition: all 0.2s;
+    }
+
+    .address-card.selected {
+      border-color: var(--primary);
+      background: rgba(35, 68, 155, 0.04);
+      box-shadow: 0 0 0 2px rgba(35, 68, 155, 0.2);
+    }
+
+    .payment-option-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+      cursor: pointer;
+      background: var(--surface);
+      transition: all 0.2s;
+    }
+
+    .payment-option-row.selected {
+      border-color: var(--primary);
+      background: rgba(35, 68, 155, 0.04);
+      box-shadow: 0 0 0 2px rgba(35, 68, 155, 0.2);
+    }
+
+    .confirmation-stage {
+      text-align: center;
+      padding: 48px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .success-check-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(39, 132, 91, 0.12);
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+    }
+
+    @media (max-width: 900px) {
+      .checkout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-wrapper">
+        <a href="/" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+          <div class="brand-logo">🎙️</div>
+          <div>
+            <div class="brand-title">BoloBharat</div>
+            <div class="brand-sub">Voice Assistant</div>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/" class="sidebar-link">
+          <span class="icon">🏠</span>
+          <span>Home</span>
+        </a>
+        <a href="/assistant" class="sidebar-link">
+          <span class="icon">🎙️</span>
+          <span>AI Assistant</span>
+        </a>
+        <a href="/dashboard" class="sidebar-link">
+          <span class="icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="/services" class="sidebar-link">
+          <span class="icon">⚡</span>
+          <span>Explore Services</span>
+        </a>
+        <a href="/cart" class="sidebar-link">
+          <span class="icon">🛒</span>
+          <span>My Cart</span>
+          <span class="sidebar-badge cart-badge-count" style="display: none;">0</span>
+        </a>
+        <a href="/orders" class="sidebar-link">
+          <span class="icon">📦</span>
+          <span>My Orders</span>
+        </a>
+        <a href="/rides" class="sidebar-link">
+          <span class="icon">🚖</span>
+          <span>Ride History</span>
+        </a>
+        <a href="/activity" class="sidebar-link">
+          <span class="icon">📋</span>
+          <span>Activity</span>
+        </a>
+        <a href="/settings" class="sidebar-link">
+          <span class="icon">⚙️</span>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 0;">
+          <div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--text-primary);" class="current-user-name">User</div>
+            <div style="font-size: 11px; color: var(--text-secondary);" class="current-user-role">USER</div>
+          </div>
+          <button onclick="logout()" class="btn btn-outline btn-sm" style="padding: 4px 10px; font-size: 11px;">Logout</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <div class="top-header">
+        <div class="page-heading">
+          <h1>Authorized Checkout</h1>
+          <p>Confirm delivery address and payment authorization.</p>
+        </div>
+
+        <div class="header-actions">
+          <a href="/cart" class="btn btn-secondary btn-sm">
+            ← Back to Cart
+          </a>
+        </div>
+      </div>
+
+      <!-- Checkout Flow Container -->
+      <div id="checkoutStage">
+        <div class="checkout-grid">
+
+          <!-- Left Column: Delivery Address & Payment Options -->
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+
+            <!-- Section 1: Delivery Address -->
+            <div class="card">
+              <div class="card-title-row">
+                <div class="card-title">
+                  <span>📍 1. Delivery Address</span>
+                </div>
+              </div>
+              <div id="addressesList">
+                <div style="font-size: 13px; color: var(--text-secondary);">Loading registered addresses...</div>
+              </div>
+            </div>
+
+            <!-- Section 2: Payment Method -->
+            <div class="card">
+              <div class="card-title-row">
+                <div class="card-title">
+                  <span>💳 2. Payment Method</span>
+                </div>
+              </div>
+
+              <div class="payment-option-row selected" onclick="selectPayment('Paytm UPI', this)">
+                <input type="radio" name="paymentMethod" checked>
+                <div style="flex: 1;">
+                  <div style="font-weight: 700; font-size: 14px;">Paytm UPI / QR</div>
+                  <div style="font-size: 12px; color: var(--text-secondary);">Fastest · Voice-authorized 1-click checkout</div>
+                </div>
+                <span class="badge badge-success">Recommended</span>
+              </div>
+
+              <div class="payment-option-row" onclick="selectPayment('Paytm Wallet', this)">
+                <input type="radio" name="paymentMethod">
+                <div style="flex: 1;">
+                  <div style="font-weight: 700; font-size: 14px;">Paytm Wallet &amp; Postpaid</div>
+                  <div style="font-size: 12px; color: var(--text-secondary);">Available balance: ₹2,450.00</div>
+                </div>
+              </div>
+
+              <div class="payment-option-row" onclick="selectPayment('Cash on Delivery', this)">
+                <input type="radio" name="paymentMethod">
+                <div style="flex: 1;">
+                  <div style="font-weight: 700; font-size: 14px;">Cash on Delivery</div>
+                  <div style="font-size: 12px; color: var(--text-secondary);">Pay in cash or UPI to delivery rider</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Column: Order Summary & Pay Button -->
+          <div class="card" style="position: sticky; top: 24px;">
+            <div class="card-title-row">
+              <div class="card-title">
+                <span>Selected Items</span>
+              </div>
+              <span class="badge badge-primary" id="checkoutProvider">Provider</span>
+            </div>
+
+            <!-- Items list preview -->
+            <div id="checkoutItemsList" style="margin-bottom: 20px; max-height: 200px; overflow-y: auto;">
+              <div style="font-size: 13px; color: var(--text-secondary);">Loading items...</div>
+            </div>
+
+            <!-- Price Breakdown -->
+            <div style="border-top: 1px solid var(--border); padding-top: 14px;">
+              <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">
+                <span>Subtotal</span>
+                <span id="summarySubtotal" style="font-weight: 700; color: var(--text-primary);">₹0</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">
+                <span>Delivery &amp; Handling</span>
+                <span id="summaryDelivery" style="font-weight: 700; color: var(--text-primary);">₹0</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">
+                <span>Taxes</span>
+                <span id="summaryTaxes" style="font-weight: 700; color: var(--text-primary);">₹0</span>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; color: var(--text-primary); border-top: 2px dashed var(--border); padding-top: 12px; margin-top: 12px;">
+                <span>Total Payable</span>
+                <span id="summaryTotal">₹0</span>
+              </div>
+
+              <button id="payBtn" onclick="submitOrder()" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 20px;">
+                <span>Pay &amp; Place Order</span>
+                <span>→</span>
+              </button>
+
+              <div style="text-align: center; margin-top: 12px; font-size: 11px; color: var(--text-secondary);">
+                Authorized securely via Paytm Gateway · No sensitive credentials stored
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="/static/js/voice-assistant.js"></script>
+  <script>
+    const $ = s => document.querySelector(s);
+    let selectedAddress = 'Flat 402, Royal Palms, Vijay Nagar, Indore';
+    let selectedPaymentMethod = 'Paytm UPI';
+
+    async function loadCheckoutData() {
+      // 1. Fetch Cart
+      try {
+        const cartRes = await fetch('/api/cart?user_id=1');
+        const cart = await cartRes.json();
+        if (!cart.items || cart.items.length === 0) {
+          window.location.href = '/cart';
+          return;
+        }
+
+        $('#checkoutProvider').textContent = cart.provider_name || 'Standard';
+        $('#summarySubtotal').textContent = `₹${cart.subtotal}`;
+        $('#summaryDelivery').textContent = `₹${cart.delivery_fee}`;
+        $('#summaryTaxes').textContent = `₹${cart.taxes}`;
+        $('#summaryTotal').textContent = `₹${cart.total_amount}`;
+
+        const itemsBox = $('#checkoutItemsList');
+        itemsBox.innerHTML = '';
+        cart.items.forEach(it => {
+          const div = document.createElement('div');
+          div.style.cssText = 'display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px;';
+          div.innerHTML = `
+            <span>${it.quantity}x ${it.name}</span>
+            <span style="font-weight: 700;">₹${it.total_price}</span>
+          `;
+          itemsBox.appendChild(div);
+        });
+      } catch (e) {
+        console.error(e);
+      }
+
+      // 2. Fetch User Addresses
+      try {
+        const userRes = await fetch('/api/user/profile?user_id=1');
+        const user = await userRes.json();
+        const addrBox = $('#addressesList');
+        addrBox.innerHTML = '';
+
+        if (user.addresses && user.addresses.length > 0) {
+          user.addresses.forEach((a, i) => {
+            const card = document.createElement('div');
+            card.className = `address-card ${i === 0 ? 'selected' : ''}`;
+            const fullAddr = `${a.address_line}, ${a.locality}, ${a.city} - ${a.pincode}`;
+            if (i === 0) selectedAddress = fullAddr;
+
+            card.onclick = () => {
+              document.querySelectorAll('.address-card').forEach(c => c.classList.remove('selected'));
+              card.classList.add('selected');
+              selectedAddress = fullAddr;
+            };
+
+            card.innerHTML = `
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <strong style="font-size: 14px; color: var(--text-primary);">${a.label}</strong>
+                ${a.is_default ? '<span class="badge badge-primary">Default</span>' : ''}
+              </div>
+              <div style="font-size: 13px; color: var(--text-secondary);">${fullAddr}</div>
+            `;
+            addrBox.appendChild(card);
+          });
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function selectPayment(method, el) {
+      selectedPaymentMethod = method;
+      document.querySelectorAll('.payment-option-row').forEach(r => {
+        r.classList.remove('selected');
+        r.querySelector('input').checked = false;
+      });
+      el.classList.add('selected');
+      el.querySelector('input').checked = true;
+    }
+
+    async function submitOrder() {
+      const btn = $('#payBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Processing Authorization...</span>';
+
+      try {
+        const res = await fetch('/api/orders/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_id: 1,
+            delivery_address: selectedAddress,
+            payment_method: selectedPaymentMethod
+          })
+        });
+
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.detail || 'Checkout failed');
+        }
+
+        const data = await res.json();
+
+        // Render Confirmation Screen
+        $('#checkoutStage').innerHTML = `
+          <div class="card confirmation-stage">
+            <div class="success-check-badge">✓</div>
+            <h2 style="font-size: 26px; font-weight: 800; color: var(--text-primary);">
+              Order Placed Successfully!
+            </h2>
+            <p style="color: var(--text-secondary); max-width: 500px;">
+              Your order <strong>#${data.order_number}</strong> has been transmitted to ${data.provider} and authorized via ${selectedPaymentMethod}.
+            </p>
+
+            <div style="background: var(--background); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; width: 100%; max-width: 440px; margin: 12px 0;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px;">
+                <span style="color: var(--text-secondary);">Order Number:</span>
+                <strong style="color: var(--text-primary);">${data.order_number}</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px;">
+                <span style="color: var(--text-secondary);">Amount Paid:</span>
+                <strong style="color: var(--text-primary);">₹${data.total_amount}</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                <span style="color: var(--text-secondary);">Status:</span>
+                <span class="badge badge-success">${data.status}</span>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 14px;">
+              <a href="/orders" class="btn btn-primary btn-lg">
+                Track Order Live →
+              </a>
+              <a href="/dashboard" class="btn btn-secondary btn-lg">
+                Return to Dashboard
+              </a>
+            </div>
+          </div>
+        `;
+
+        updateGlobalCartBadge();
+        showToast('Order confirmed!', 'success');
+
+      } catch (err) {
+        showToast(err.message, 'danger');
+        btn.disabled = false;
+        btn.innerHTML = '<span>Pay &amp; Place Order →</span>';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadCheckoutData);
+  </script>
+</body>
+</html>

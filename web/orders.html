@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orders &amp; Tracking · BoloBharat Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <script src="/static/js/auth-guard.js"></script>
+  <style>
+    .order-item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .order-head-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Visual 5-Stage Timeline */
+    .timeline-container {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin: 16px 0;
+      padding: 0 10px;
+    }
+
+    .timeline-container::before {
+      content: '';
+      position: absolute;
+      top: 15px;
+      left: 24px;
+      right: 24px;
+      height: 2px;
+      background: var(--border);
+      z-index: 1;
+    }
+
+    .t-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .t-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--background);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+
+    .t-step.done .t-circle {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .t-step.active .t-circle {
+      background: #FFFFFF;
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(35, 68, 155, 0.15);
+    }
+
+    .t-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .t-step.active .t-label {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .t-step.done .t-label {
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-wrapper">
+        <a href="/" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+          <div class="brand-logo">🎙️</div>
+          <div>
+            <div class="brand-title">BoloBharat</div>
+            <div class="brand-sub">Voice Assistant</div>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/" class="sidebar-link">
+          <span class="icon">🏠</span>
+          <span>Home</span>
+        </a>
+        <a href="/assistant" class="sidebar-link">
+          <span class="icon">🎙️</span>
+          <span>AI Assistant</span>
+        </a>
+        <a href="/dashboard" class="sidebar-link">
+          <span class="icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="/services" class="sidebar-link">
+          <span class="icon">⚡</span>
+          <span>Explore Services</span>
+        </a>
+        <a href="/cart" class="sidebar-link">
+          <span class="icon">🛒</span>
+          <span>My Cart</span>
+          <span class="sidebar-badge cart-badge-count" style="display: none;">0</span>
+        </a>
+        <a href="/orders" class="sidebar-link active">
+          <span class="icon">📦</span>
+          <span>My Orders</span>
+        </a>
+        <a href="/rides" class="sidebar-link">
+          <span class="icon">🚖</span>
+          <span>Ride History</span>
+        </a>
+        <a href="/activity" class="sidebar-link">
+          <span class="icon">📋</span>
+          <span>Activity</span>
+        </a>
+        <a href="/settings" class="sidebar-link">
+          <span class="icon">⚙️</span>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 0;">
+          <div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--text-primary);" class="current-user-name">User</div>
+            <div style="font-size: 11px; color: var(--text-secondary);" class="current-user-role">USER</div>
+          </div>
+          <button onclick="logout()" class="btn btn-outline btn-sm" style="padding: 4px 10px; font-size: 11px;">Logout</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <div class="top-header">
+        <div class="page-heading">
+          <h1>My Orders &amp; Delivery Tracking</h1>
+          <p>Real-time timeline and delivery status from Swiggy, Zomato, Blinkit and Zepto.</p>
+        </div>
+
+        <div class="header-actions">
+          <button onclick="loadOrders()" class="btn btn-secondary btn-sm">
+            <span>🔄</span> Refresh Orders
+          </button>
+          <a href="/services" class="btn btn-primary btn-sm">
+            <span>+</span> New Order
+          </a>
+        </div>
+      </div>
+
+      <!-- Orders List Container -->
+      <div id="ordersList">
+        <div style="color: var(--text-secondary); font-size: 13px;">Loading orders...</div>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="/static/js/voice-assistant.js"></script>
+  <script>
+    const $ = s => document.querySelector(s);
+
+    const STAGES = ['PLACED', 'CONFIRMED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'];
+    const STAGE_LABELS = ['Placed', 'Confirmed', 'Preparing', 'Out for Delivery', 'Delivered'];
+
+    async function loadOrders() {
+      try {
+        const res = await fetch('/api/orders?limit=20');
+        const orders = await res.json();
+        const container = $('#ordersList');
+        container.innerHTML = '';
+
+        if (!orders || orders.length === 0) {
+          container.innerHTML = `
+            <div class="card" style="text-align: center; padding: 60px 20px;">
+              <div style="font-size: 40px; margin-bottom: 12px;">📦</div>
+              <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">No orders found yet</h3>
+              <p style="color: var(--text-secondary); margin-bottom: 18px;">Place your first food or grocery order using voice commands or the services catalog.</p>
+              <a href="/services" class="btn btn-primary">Browse Services</a>
+            </div>
+          `;
+          return;
+        }
+
+        orders.forEach(o => {
+          const card = document.createElement('div');
+          card.className = 'order-item-card';
+
+          const currentIdx = STAGES.indexOf(o.status);
+
+          let timelineHtml = '<div class="timeline-container">';
+          STAGES.forEach((stage, idx) => {
+            let stepClass = 't-step';
+            if (currentIdx >= 0) {
+              if (idx < currentIdx) stepClass += ' done';
+              else if (idx === currentIdx) stepClass += ' active';
+            }
+            timelineHtml += `
+              <div class="${stepClass}">
+                <div class="t-circle">${idx < currentIdx ? '✓' : idx + 1}</div>
+                <div class="t-label">${STAGE_LABELS[idx]}</div>
+              </div>
+            `;
+          });
+          timelineHtml += '</div>';
+
+          card.innerHTML = `
+            <div class="order-head-bar">
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                  <span class="badge badge-primary">${o.provider}</span>
+                  <span style="font-size: 14px; font-weight: 700; color: var(--text-primary);">#${o.order_number}</span>
+                </div>
+                <div style="font-size: 12px; color: var(--text-secondary);">
+                  Placed on ${o.created_at.slice(0, 16).replace('T', ' ')} · ${o.payment_method}
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="badge ${o.status === 'DELIVERED' ? 'badge-success' : o.status === 'CANCELLED' ? 'badge-danger' : 'badge-primary'}">
+                  ${o.status}
+                </span>
+                ${(o.status !== 'DELIVERED' && o.status !== 'CANCELLED') ? `
+                  <button class="btn btn-danger btn-sm" onclick="cancelOrder(${o.id})">Cancel</button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Visual Tracking Timeline -->
+            ${o.status !== 'CANCELLED' ? timelineHtml : '<div style="color: var(--danger); font-size: 13px; font-weight: 600;">This order was cancelled.</div>'}
+
+            <!-- Order Details -->
+            <div style="background: var(--background); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px;">
+              <div style="font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">
+                ${o.items_summary}
+              </div>
+              <div style="font-size: 12px; color: var(--text-secondary);">
+                📍 Delivery Address: <strong>${o.delivery_address || 'Registered Address'}</strong>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 4px;">
+              <div style="font-size: 18px; font-weight: 800; color: var(--text-primary);">
+                ₹${o.total_amount}
+              </div>
+              <div style="font-size: 12px; color: var(--text-secondary);">
+                ${o.estimated_delivery_at ? `Estimated Arrival: <strong>${o.estimated_delivery_at.slice(11, 16)}</strong>` : 'Delivered on Schedule'}
+              </div>
+            </div>
+          `;
+
+          container.appendChild(card);
+        });
+
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function cancelOrder(orderId) {
+      if (confirm('Are you sure you want to cancel this order?')) {
+        try {
+          const res = await fetch(`/api/orders/${orderId}/cancel`, { method: 'POST' });
+          if (res.ok) {
+            showToast('Order cancelled', 'info');
+            loadOrders();
+          } else {
+            const err = await res.json();
+            showToast(err.detail || 'Failed to cancel', 'danger');
+          }
+        } catch (e) {
+          showToast('Error: ' + e.message, 'danger');
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadOrders);
+  </script>
+</body>
+</html>
