@@ -1,11 +1,21 @@
 import os
 import sys
+import types
 import base64
 
-# Ensure project root is always in sys.path for serverless environments (Vercel)
+# Ensure project root is always in sys.path for serverless / cloud environments
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
+
+# Alias 'app' in sys.modules so 'from app.xyz' always resolves on Linux / cloud containers
+if "app" not in sys.modules:
+    try:
+        import app
+    except ImportError:
+        app_mod = types.ModuleType("app")
+        app_mod.__path__ = [BASE_DIR]
+        sys.modules["app"] = app_mod
 
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form
 from fastapi.responses import FileResponse, JSONResponse
